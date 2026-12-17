@@ -98,7 +98,7 @@ Checks that need the real board are listed in [tests/PENDING.md](tests/PENDING.m
 | Hit detection, synth | host-tested |
 | 8 pads, sounds, setup mode, kits | works on the board |
 | Hit-to-sound latency | not measured yet |
-| Known quirk | pad 6 can occasionally ghost-trigger pad 8 |
+| Pad crosstalk | fixed by the double-foam pad mounting |
 
 ## License
 
