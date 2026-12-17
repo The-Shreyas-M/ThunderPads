@@ -46,7 +46,15 @@ Each pad has the same front end: piezo across a 1 MΩ resistor, then a 2.2 kΩ s
 
 Amplifier note: audio goes from D25 through the 10 µF capacitor into the amp's **R** input in this build, because the L input on the module used here was dead. Either input works on a good module.
 
-## Build and flash
+## Download and flash
+
+No build needed: download `thunderpads_full.bin` from the [latest release](https://github.com/The-Shreyas-M/ThunderPads/releases/latest) and flash it (replace `COM4` with your port):
+
+```sh
+python -m esptool --chip esp32 -p COM4 -b 460800 write_flash 0x0 thunderpads_full.bin
+```
+
+## Build from source
 
 Needs [ESP-IDF](https://docs.espressif.com/projects/esp-idf/) v5.5.x.
 
