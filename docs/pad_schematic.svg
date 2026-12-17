@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="800" height="440" fill="#ffffff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">ThunderPads: one pad input circuit (repeat for each pad)</text>
+  <g stroke="#111" stroke-width="2" fill="none" stroke-linejoin="round">
+    <!-- piezo -->
+    <circle cx="80" cy="210" r="42" fill="#fff6d8"/>
+    <path d="M80 120 V168 M80 252 V300"/>
+    <!-- top rail: piezo + to node A to resistor 2.2k to node B to D34 -->
+    <path d="M80 120 H300 M410 120 H520 H640"/>
+    <rect x="300" y="108" width="110" height="24" fill="#fff"/>
+    <!-- R 1M from node A down to GND -->
+    <path d="M260 120 V170 M260 230 V300"/>
+    <rect x="248" y="170" width="24" height="60" fill="#fff"/>
+    <!-- zener from node B down to GND: cathode (bar) at the top -->
+    <path d="M520 120 V190 M520 220 V300"/>
+    <path d="M504 220 H536 L520 190 Z" fill="#fff"/>
+    <path d="M502 190 H538 M538 190 L542 186 M502 190 L498 194"/>
+    <!-- GND rail -->
+    <path d="M80 300 H640"/>
+  </g>
+  <g fill="#111">
+    <circle cx="260" cy="120" r="5"/><circle cx="520" cy="120" r="5"/>
+    <circle cx="260" cy="300" r="5"/><circle cx="520" cy="300" r="5"/>
+  </g>
+  <!-- labels -->
+  <text x="80" y="112" text-anchor="middle" fill="#b00">piezo + (red wire)</text>
+  <text x="80" y="322" text-anchor="middle">piezo - (black wire)</text>
+  <text x="80" y="214" text-anchor="middle" font-size="13">27 mm disc</text>
+  <text x="260" y="104" text-anchor="middle">node A</text>
+  <text x="520" y="104" text-anchor="middle">node B</text>
+  <text x="355" y="150" text-anchor="middle">2.2 k (red-red-red)</text>
+  <text x="355" y="168" text-anchor="middle" font-size="12" fill="#555">in series</text>
+  <text x="285" y="205" font-size="13">1 M</text>
+  <text x="285" y="222" font-size="12" fill="#555">brown-black-green</text>
+  <text x="285" y="238" font-size="12" fill="#555">across the piezo</text>
+  <text x="548" y="196" font-size="13">3.3 V zener</text>
+  <text x="548" y="214" font-size="12" fill="#555">BAND (cathode) up</text>
+  <text x="548" y="230" font-size="12" fill="#555">toward node B</text>
+  <rect x="640" y="104" width="120" height="32" fill="#e8f0ff" stroke="#111" stroke-width="2"/>
+  <text x="700" y="125" text-anchor="middle" font-weight="bold">ESP32 D34</text>
+  <rect x="640" y="284" width="120" height="32" fill="#e8f0ff" stroke="#111" stroke-width="2"/>
+  <text x="700" y="305" text-anchor="middle" font-weight="bold">ESP32 GND</text>
+  <text x="20" y="372" font-size="13">Every ground in the drawing is the same wire: piezo black, 1 M, zener anode, ESP32 GND.</text>
+  <text x="20" y="392" font-size="13">The zener clamps node B at about 3.3 V so a hard hit cannot over-drive the ADC pin.</text>
+  <text x="20" y="412" font-size="13">Nothing connects to 3V3 or VIN in Sprint 1. USB powers the board.</text>
+</svg>

@@ -1,0 +1,9 @@
+# opencode briefs and logs
+.oc/
+
+# build output
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+tests/host/*.exe
+*.bin

@@ -1,0 +1,6 @@
+CONFIG_IDF_TARGET="esp32"
+# 1 ms RTOS tick
+CONFIG_FREERTOS_HZ=1000
+# core 1 runs the pad sampler as a tight loop and never sleeps
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ThunderPads setup</title>
+<style>
+:root{--bg:#e3e8ef;--hi:#ffffff;--lo:#a9b4c6;--ink:#2d3748;--mute:#7b879a;--acc:#ff6b35}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:22px 16px 40px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:460px;margin:0 auto}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.3px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:22px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mute);margin:26px 4px 12px}
+.raised{background:var(--bg);box-shadow:7px 7px 14px var(--lo),-7px -7px 14px var(--hi);border-radius:18px}
+.card{padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{border:0;font:inherit;color:var(--ink);background:var(--bg);border-radius:16px;padding:14px 10px;min-height:52px;cursor:pointer;
+ box-shadow:6px 6px 12px var(--lo),-6px -6px 12px var(--hi);transition:box-shadow .12s,color .12s;text-align:center;font-weight:600}
+.btn small{display:block;font-weight:400;color:var(--mute);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn:active,.btn.on{box-shadow:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi);color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.row:last-child{margin-bottom:0}
+.num{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;
+ box-shadow:inset 4px 4px 8px var(--lo),inset -4px -4px 8px var(--hi);color:var(--acc)}
+select{flex:1;min-width:0;border:0;font:inherit;color:var(--ink);background:var(--bg);padding:12px 10px;border-radius:14px;
+ box-shadow:inset 4px 4px 8px var(--lo),inset -4px -4px 8px var(--hi);appearance:none;-webkit-appearance:none;
+ background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+ background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;outline:none}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.slots .btn{padding:10px 0;min-height:44px}
+.vol{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;height:10px;border-radius:8px;appearance:none;-webkit-appearance:none;background:var(--bg);
+ box-shadow:inset 3px 3px 6px var(--lo),inset -3px -3px 6px var(--hi);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--bg);
+ box-shadow:4px 4px 8px var(--lo),-4px -4px 8px var(--hi);border:3px solid var(--acc)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+#volv{width:28px;text-align:right;font-weight:700;color:var(--acc)}
+.save{width:100%;margin-top:26px;padding:18px;font-size:17px;color:#fff;background:linear-gradient(145deg,#ff7a45,#f25a1f);
+ box-shadow:7px 7px 14px var(--lo),-7px -7px 14px var(--hi)}
+.save:active{box-shadow:inset 4px 4px 8px #c9440f,inset -4px -4px 8px #ff8a5a;color:#fff}
+.hint{color:var(--mute);font-size:12.5px;margin:10px 4px 0;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);opacity:0;padding:14px 22px;border-radius:16px;
+ transition:all .3s;font-weight:600;max-width:90%}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style></head><body><div class="wrap">
+<h1>ThunderPads</h1><div class="sub">Pick a kit, tweak any pad, save. It restarts and plays.</div>
+
+<h2>Kits</h2><div class="grid" id="kits"></div>
+
+<h2>My slots</h2>
+<div class="slots" id="slots"></div>
+<div class="hint">Tap a slot to load it. To store the current pad sounds, press <b>Store</b>, then the slot number.</div>
+<div style="margin-top:12px"><button class="btn" id="store" style="width:100%">Store current sounds in a slot</button></div>
+
+<h2>Pads</h2>
+<div class="raised card" id="pads"></div>
+
+<h2>Volume</h2>
+<div class="raised card"><div class="vol"><input type="range" id="vol" min="1" max="10"><span id="volv"></span></div>
+<div class="hint">If it crackles or the board resets, turn it down or use a stronger USB charger.</div></div>
+
+<button class="btn save" id="save">Save &amp; start playing</button>
+</div><div id="toast" class="raised"></div>
+<script>
+/*DATA*/
+var CATS=[[0,'Acoustic'],[8,'808'],[14,'909'],[20,'Retro chip'],[24,'Tabla'],[29,'Indian percussion']];
+var cur=D.cur.slice(),storing=false;
+function $(i){return document.getElementById(i)}
+function toast(t){var e=$('toast');e.textContent=t;e.className='raised show';setTimeout(function(){e.className='raised'},2200)}
+function mkSelect(p){var s=document.createElement('select');
+ for(var c=0;c<CATS.length;c++){var g=document.createElement('optgroup');g.label=CATS[c][1];
+  var end=c+1<CATS.length?CATS[c+1][0]:D.names.length;
+  for(var v=CATS[c][0];v<end;v++){var o=document.createElement('option');o.value=v;o.textContent=D.names[v];g.appendChild(o)}
+  s.appendChild(g)}
+ s.value=cur[p];s.onchange=function(){cur[p]=+s.value;mark()};return s}
+var sels=[];
+function build(){
+ var pads=$('pads');
+ for(var p=0;p<8;p++){var r=document.createElement('div');r.className='row';
+  var n=document.createElement('div');n.className='num';n.textContent=p+1;
+  var s=mkSelect(p);sels.push(s);r.appendChild(n);r.appendChild(s);pads.appendChild(r)}
+ var k=$('kits');
+ D.presets.forEach(function(pr,i){var b=document.createElement('button');b.className='btn';b.id='k'+i;
+  b.innerHTML=pr.n+'<small>'+pr.s.slice(0,3).map(function(x){return D.names[x]}).join(', ')+'</small>';
+  b.onclick=function(){load(pr.s)};k.appendChild(b)});
+ var sl=$('slots');
+ for(var i=0;i<6;i++){(function(i){var b=document.createElement('button');b.className='btn';b.id='s'+i;
+  b.innerHTML=(i+1)+'<small>'+(D.slots[i]?'saved':'empty')+'</small>';
+  b.onclick=function(){
+   if(storing){storing=false;$('store').classList.remove('on');storeSlot(i)}
+   else if(D.slots[i])load(D.slots[i]);else toast('Slot '+(i+1)+' is empty')};
+  sl.appendChild(b)})(i)}
+ $('store').onclick=function(){storing=!storing;this.classList.toggle('on',storing);if(storing)toast('Now tap a slot number')};
+ $('vol').value=D.vol;$('volv').textContent=D.vol;
+ $('vol').oninput=function(){$('volv').textContent=this.value};
+ $('save').onclick=save;mark()}
+function load(a){cur=a.slice();for(var p=0;p<8;p++)sels[p].value=cur[p];mark()}
+function same(a,b){if(!a||!b)return false;for(var i=0;i<8;i++)if(a[i]!=b[i])return false;return true}
+function mark(){D.presets.forEach(function(pr,i){$('k'+i).classList.toggle('on',same(pr.s,cur))});
+ for(var i=0;i<6;i++)$('s'+i).classList.toggle('on',same(D.slots[i],cur))}
+function body(extra){var s='';for(var p=0;p<8;p++)s+='p'+p+'='+cur[p]+'&';return s+'vol='+$('vol').value+(extra||'')}
+function post(url,b,cb){var x=new XMLHttpRequest();x.open('POST',url);x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+ x.onload=function(){cb(true)};x.onerror=function(){cb(false)};x.send(b)}
+function storeSlot(i){post('/slot',body('&n='+i),function(ok){if(ok){D.slots[i]=cur.slice();
+ $('s'+i).querySelector('small').textContent='saved';mark();toast('Stored in slot '+(i+1))}else toast('Could not store')})}
+function save(){post('/save',body(''),function(ok){toast(ok?'Saved. Playing now - you can close this page.':'Saved. Restarting...')})}
+build();
+</script></body></html>
