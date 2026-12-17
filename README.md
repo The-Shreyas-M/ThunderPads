@@ -2,7 +2,7 @@
 
 An 8-pad electronic drum kit on a classic ESP32. Each pad is a cheap piezo disc. The firmware measures how hard you hit it (velocity 1-127) and plays a synthesised drum sound through a small amplifier and speaker. Sounds are assigned to pads from your phone over Wi-Fi.
 
-> Demo video: _coming soon_
+> Full build video: https://youtu.be/lTiuPYgelP8 · Shorts: [build](https://youtube.com/shorts/k4oR2Tx4PlE) · [no ghosting](https://youtube.com/shorts/JaxNYvjhTs8) · [Wi-Fi setup](https://youtube.com/shorts/pQC-rPfFe3Q)
 
 ## What it does
 
